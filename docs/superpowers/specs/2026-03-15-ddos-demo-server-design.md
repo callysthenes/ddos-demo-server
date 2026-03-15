@@ -87,7 +87,13 @@ CONNECTION_TIMEOUT=30        # For slowloris demo
 MAX_QUEUE_SIZE=1000          # Before 503 errors
 STATS_REFRESH_MS=500         # SSE push interval
 TERMINAL_REFRESH_SEC=1       # Terminal output rate
+RATE_LIMIT_ALGORITHM=sliding_window  # token_bucket, sliding_window, fixed_window
 ```
+
+**Thread Safety:**
+- `threading.Lock()` for metrics dictionary updates
+- `collections.deque` (thread-safe for appends/pops) for response times
+- `set()` and `dict()` wrapped in locks for connection tracking
 
 ### 2. Metrics Collector (`metrics.py`)
 
@@ -141,7 +147,58 @@ metrics = {
 - Locations centered on major city (configurable)
 - Simulated movement for map
 
+**API Contracts:**
+
+```json
+# GET /api/fleet Response
+{
+  "scooters": [
+    {
+      "id": "scooter-001",
+      "model": "X500 Pro",
+      "battery_level": 87,
+      "location": {"lat": 40.4168, "lon": -3.7038},
+      "status": "available"
+    }
+  ],
+  "total": 15,
+  "available": 12
+}
+
+# GET /api/scooter/<id> Response
+{
+  "id": "scooter-001",
+  "model": "X500 Pro",
+  "battery_level": 87,
+  "location": {"lat": 40.4168, "lon": -3.7038},
+  "status": "available",
+  "last_seen": "2026-03-15T10:30:00Z"
+}
+
+# POST /api/book Request
+{
+  "scooter_id": "scooter-001",
+  "name": "John Doe",
+  "email": "john@example.com",
+  "duration_minutes": 30
+}
+
+# POST /api/book Response (success)
+{
+  "success": true,
+  "booking_id": "booking-12345",
+  "scooter_id": "scooter-001",
+  "unlock_code": "4829",
+  "estimated_cost": 4.50
+}
+```
+
 ### 4. Terminal Output
+
+**Terminal Output Implementation:**
+- Uses ANSI escape sequences for colors and screen clearing
+- Compatible with most terminal emulators
+- Refreshes every 1-2 seconds using `os.system('clear')`
 
 **Real-time terminal display (refreshes every 1-2 seconds):**
 
@@ -185,9 +242,11 @@ metrics = {
 - **Endpoint Breakdown:** Bar chart showing request distribution
 
 **Technology:**
-- Chart.js for graphs
-- Server-Sent Events for real-time updates
+- Chart.js (CDN) for graphs
+- Server-Sent Events (SSE) for real-time updates
 - Responsive design for classroom projection
+- Browser requirements: Modern browsers with ES6 and SSE support (Chrome 50+, Firefox 57+, Safari 11+)
+- SSE reconnection: Auto-reconnect with exponential backoff (1s, 2s, 4s, max 30s)
 
 ---
 
