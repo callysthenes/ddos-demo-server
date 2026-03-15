@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Map - ZoomScoot</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">⚡ ZoomScoot</div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/map">Live Map</a></li>
+                <li><a href="/book">Book Now</a></li>
+                <li><a href="/stats" class="stats-link">📊 Stats</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="map-header">
+            <h1>Live Scooter Map</h1>
+            <p class="subtitle">Real-time locations of all available scooters</p>
+            <div class="map-stats">
+                <span class="stat">
+                    <span class="stat-value" id="total-count">-</span>
+                    <span class="stat-label">Total</span>
+                </span>
+                <span class="stat">
+                    <span class="stat-value" id="available-count" style="color: #4CAF50;">-</span>
+                    <span class="stat-label">Available</span>
+                </span>
+                <span class="stat">
+                    <span class="stat-value" id="rented-count" style="color: #FF9800;">-</span>
+                    <span class="stat-label">Rented</span>
+                </span>
+                <span class="stat">
+                    <span class="stat-value" id="maintenance-count" style="color: #f44336;">-</span>
+                    <span class="stat-label">Maintenance</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+
+        <div class="scooter-list">
+            <h2>Nearby Scooters</h2>
+            <div id="scooter-list-content" class="scooter-list-grid"></div>
+        </div>
+    </div>
+
+    <script src="/static/js/map.js"></script>
+</body>
+</html>

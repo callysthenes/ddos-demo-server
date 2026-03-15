@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZoomScoot - Electric Scooter Rentals</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">⚡ ZoomScoot</div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/map">Live Map</a></li>
+                <li><a href="/book">Book Now</a></li>
+                <li><a href="/stats" class="stats-link">📊 Stats</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <h1>Ride the City Like Never Before</h1>
+            <p>Fast, affordable, and eco-friendly electric scooters available 24/7</p>
+            <div class="cta-buttons">
+                <a href="/book" class="btn btn-primary">Book a Ride</a>
+                <a href="/map" class="btn btn-secondary">Find Scooters</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="features">
+        <div class="container">
+            <h2>Why Choose ZoomScoot?</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3>Fast & Powerful</h3>
+                    <p>Our X500 Pro scooters reach speeds up to 25 km/h with smooth acceleration</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔋</div>
+                    <h3>Long Battery Life</h3>
+                    <p>Ride up to 40 km on a single charge. Perfect for long commutes!</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Affordable Rates</h3>
+                    <p>Just $9/hour. No hidden fees. Pay only for what you use.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h3>Eco-Friendly</h3>
+                    <p>Zero emissions. 100% electric. Help make our cities greener.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="fleet-section">
+        <div class="container">
+            <h2>Available Scooters Near You</h2>
+            <p id="fleet-count" class="loading">Loading fleet data...</p>
+            <div id="scooter-grid" class="scooter-grid"></div>
+        </div>
+    </section>
+
+    <section class="how-it-works">
+        <div class="container">
+            <h2>How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Find a Scooter</h3>
+                    <p>Use our live map to locate available scooters near you</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Book & Unlock</h3>
+                    <p>Reserve through the app and unlock with your code</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Ride & Return</h3>
+                    <p>Enjoy your ride! Park at any designated zone when done</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 ZoomScoot. All rights reserved.</p>
+            <p class="footer-note">⚠️ This is a demonstration server for educational purposes only.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Load fleet data
+        async function loadFleet() {
+            try {
+                const response = await fetch('/api/fleet');
+                const data = await response.json();
+
+                document.getElementById('fleet-count').textContent =
+                    `${data.available} scooters available (out of ${data.total} total)`;
+
+                const grid = document.getElementById('scooter-grid');
+                grid.innerHTML = '';
+
+                data.scooters.slice(0, 6).forEach(scooter => {
+                    const card = document.createElement('div');
+                    card.className = 'scooter-card';
+                    card.innerHTML = `
+                        <h3>${scooter.model}</h3>
+                        <p class="scooter-id">ID: ${scooter.id}</p>
+                        <p class="battery">
+                            <span class="battery-indicator ${getBatteryClass(scooter.battery_level)}">
+                                ${scooter.battery_level}%
+                            </span>
+                        </p>
+                        <a href="/book?id=${scooter.id}" class="btn btn-primary btn-sm">Book Now</a>
+                    `;
+                    grid.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error('Error loading fleet:', error);
+                document.getElementById('fleet-count').textContent = 'Error loading fleet data';
+            }
+        }
+
+        function getBatteryClass(level) {
+            if (level >= 80) return 'high';
+            if (level >= 50) return 'medium';
+            return 'low';
+        }
+
+        // Load fleet on page load
+        loadFleet();
+        setInterval(loadFleet, 30000); // Refresh every 30 seconds
+    </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Scooter - ZoomScoot</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">⚡ ZoomScoot</div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/map">Live Map</a></li>
+                <li><a href="/book">Book Now</a></li>
+                <li><a href="/stats" class="stats-link">📊 Stats</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="booking-container">
+            <div class="booking-form-card">
+                <h1>Book Your Ride</h1>
+                <p class="subtitle">Fill in the details below to reserve your scooter</p>
+
+                <form id="booking-form">
+                    <div class="form-group">
+                        <label for="scooter-id">Scooter ID</label>
+                        <select id="scooter-id" name="scooter_id" required>
+                            <option value="">Loading available scooters...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" required
+                               placeholder="Enter your full name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" required
+                               placeholder="your.email@example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duration">Duration (minutes)</label>
+                        <input type="number" id="duration" name="duration_minutes"
+                               min="15" max="240" value="30" required>
+                        <div class="duration-buttons">
+                            <button type="button" onclick="setDuration(30)">30 min</button>
+                            <button type="button" onclick="setDuration(60)">1 hour</button>
+                            <button type="button" onclick="setDuration(120)">2 hours</button>
+                        </div>
+                    </div>
+
+                    <div class="cost-estimate">
+                        <p>Estimated Cost: <span id="cost">$4.50</span></p>
+                        <small>Rate: $9.00 per hour</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large">
+                        Complete Booking
+                    </button>
+                </form>
+            </div>
+
+            <div class="booking-info">
+                <h2>Booking Information</h2>
+                <div class="info-section">
+                    <h3>How to Book</h3>
+                    <ol>
+                        <li>Select your preferred scooter from the dropdown</li>
+                        <li>Enter your personal information</li>
+                        <li>Choose your ride duration</li>
+                        <li>Submit the booking</li>
+                        <li>You'll receive an unlock code</li>
+                    </ol>
+                </div>
+
+                <div class="info-section">
+                    <h3>Pricing</h3>
+                    <ul>
+                        <li>$9.00 per hour</li>
+                        <li>Billed by the minute</li>
+                        <li>Minimum 15 minutes</li>
+                        <li>Maximum 4 hours</li>
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h3>Rules & Safety</h3>
+                    <ul>
+                        <li>Wear a helmet at all times</li>
+                        <li>Follow traffic laws</li>
+                        <li>Park in designated zones only</li>
+                        <li>Must be 18+ years old</li>
+                        <li>Valid ID required</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmation-modal" class="modal">
+        <div class="modal-content">
+            <h2>Booking Confirmed!</h2>
+            <div class="booking-details">
+                <p><strong>Booking ID:</strong> <span id="booking-id"></span></p>
+                <p><strong>Scooter ID:</strong> <span id="scooter-id-result"></span></p>
+                <p><strong>Unlock Code:</strong> <span id="unlock-code" class="unlock-code"></span></p>
+                <p><strong>Estimated Cost:</strong> <span id="total-cost"></span></p>
+            </div>
+            <p class="instructions">Use the unlock code to start your ride. Have a safe trip!</p>
+            <button class="btn btn-primary" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Get scooter ID from URL query parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const preselectedScooter = urlParams.get('id');
+
+        // Load available scooters
+        async function loadScooters() {
+            try {
+                const response = await fetch('/api/fleet');
+                const data = await response.json();
+
+                const select = document.getElementById('scooter-id');
+                select.innerHTML = '<option value="">Select a scooter</option>';
+
+                data.scooters.forEach(scooter => {
+                    const option = document.createElement('option');
+                    option.value = scooter.id;
+                    option.textContent = `${scooter.id} - ${scooter.model} (${scooter.battery_level}% battery)`;
+                    if (preselectedScooter && scooter.id === preselectedScooter) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                });
+
+                // Update cost estimate if preselected
+                if (preselectedScooter) {
+                    updateCost();
+                }
+
+            } catch (error) {
+                console.error('Error loading scooters:', error);
+            }
+        }
+
+        function setDuration(minutes) {
+            document.getElementById('duration').value = minutes;
+            updateCost();
+        }
+
+        function updateCost() {
+            const duration = parseInt(document.getElementById('duration').value) || 0;
+            const cost = (duration / 60) * 9;
+            document.getElementById('cost').textContent = `$${cost.toFixed(2)}`;
+        }
+
+        document.getElementById('duration').addEventListener('input', updateCost);
+
+        // Handle form submission
+        document.getElementById('booking-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                scooter_id: document.getElementById('scooter-id').value,
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                duration_minutes: parseInt(document.getElementById('duration').value)
+            };
+
+            try {
+                const response = await fetch('/api/book', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Show confirmation
+                    document.getElementById('booking-id').textContent = result.booking_id;
+                    document.getElementById('scooter-id-result').textContent = result.scooter_id;
+                    document.getElementById('unlock-code').textContent = result.unlock_code;
+                    document.getElementById('total-cost').textContent = `$${result.estimated_cost.toFixed(2)}`;
+
+                    document.getElementById('confirmation-modal').classList.add('active');
+                } else {
+                    alert('Booking failed: ' + result.error);
+                }
+
+            } catch (error) {
+                console.error('Error submitting booking:', error);
+                alert('Failed to submit booking. Please try again.');
+            }
+        });
+
+        function closeModal() {
+            document.getElementById('confirmation-modal').classList.remove('active');
+            document.getElementById('booking-form').reset();
+            window.location.href = '/';
+        }
+
+        // Initialize
+        loadScooters();
+        updateCost();
+    </script>
+</body>
+</html>

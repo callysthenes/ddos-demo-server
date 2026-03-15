@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Dashboard - DDoS Demo</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="dashboard-body">
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">📊 DDoS Demo Server</div>
+            <ul class="nav-links">
+                <li><a href="/">Website</a></li>
+                <li><a href="/stats" class="active">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>Real-Time Server Metrics</h1>
+            <p class="subtitle">Monitoring DDoS attack effects and server performance</p>
+            <div class="connection-status" id="connection-status">
+                <span class="status-indicator"></span>
+                <span class="status-text">Connecting...</span>
+            </div>
+        </header>
+
+        <div class="alert-banner" id="attack-alert" style="display: none;">
+            <span class="alert-icon">⚠️</span>
+            <span class="alert-text">ATTACK DETECTED</span>
+            <span class="alert-type" id="attack-type"></span>
+        </div>
+
+        <div class="metrics-grid">
+            <!-- Request Rate Card -->
+            <div class="metric-card">
+                <h2>Request Rate</h2>
+                <div class="metric-value">
+                    <span id="request-rate">0</span>
+                    <span class="metric-unit">req/sec</span>
+                </div>
+                <div class="metric-detail">
+                    <span>Average: <span id="avg-rate">0</span> req/sec</span>
+                </div>
+                <canvas id="request-rate-chart" class="chart"></canvas>
+            </div>
+
+            <!-- Response Time Card -->
+            <div class="metric-card">
+                <h2>Response Time</h2>
+                <div class="metric-value">
+                    <span id="response-time">0</span>
+                    <span class="metric-unit">ms</span>
+                </div>
+                <div class="metric-detail">
+                    <span>p95: <span id="p95-response-time">0</span>ms</span>
+                </div>
+                <canvas id="response-time-chart" class="chart"></canvas>
+            </div>
+
+            <!-- Active Connections Card -->
+            <div class="metric-card">
+                <h2>Active Connections</h2>
+                <div class="metric-value">
+                    <span id="active-connections">0</span>
+                    <span class="metric-unit">connections</span>
+                </div>
+                <div class="metric-detail">
+                    <span>Unique IPs: <span id="unique-ips">0</span></span>
+                </div>
+                <canvas id="connections-chart" class="chart"></canvas>
+            </div>
+
+            <!-- Error Rate Card -->
+            <div class="metric-card">
+                <h2>Status Codes</h2>
+                <div class="metric-value">
+                    <span id="total-requests">0</span>
+                    <span class="metric-unit">total</span>
+                </div>
+                <div class="metric-detail">
+                    <span>Errors: <span id="error-rate">0</span>%</span>
+                </div>
+                <canvas id="status-codes-chart" class="chart"></canvas>
+            </div>
+        </div>
+
+        <div class="bottom-grid">
+            <!-- Top Attackers -->
+            <div class="metric-card half-width">
+                <h2>Top IPs by Request Count</h2>
+                <canvas id="top-ips-chart" class="chart"></canvas>
+            </div>
+
+            <!-- Endpoints -->
+            <div class="metric-card half-width">
+                <h2>Request Distribution by Endpoint</h2>
+                <canvas id="endpoints-chart" class="chart"></canvas>
+            </div>
+        </div>
+
+        <footer class="dashboard-footer">
+            <p>Server uptime: <span id="uptime">0s</span> |
+               Total requests: <span id="total-requests-footer">0</span> |
+               Last updated: <span id="last-update">-</span></p>
+        </footer>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
